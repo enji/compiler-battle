@@ -68,17 +68,19 @@ run_benchmark() {
   verify_binary "$bench" "gobln"  "${build_dir}/gobln"  "$expected_file"
 
   local result_md="${build_dir}/result.md"
+  local result_json="${build_dir}/result.json"
 
   echo "==> Running hyperfine for '${bench}'"
   hyperfine \
     --warmup 3 \
     --runs 10 \
     --export-markdown "$result_md" \
+    --export-json "$result_json" \
     --command-name "Rust (rustc -C opt-level=3)"  "${build_dir}/rust" \
     --command-name "OCaml (ocamlopt)"  "${build_dir}/ocaml" \
     --command-name "Gobln (gob --target native)"  "${build_dir}/gobln"
 
-  echo "==> Wrote ${result_md}"
+  echo "==> Wrote ${result_md} and ${result_json}"
 }
 
 for bench in "${BENCH_NAMES[@]}"; do

@@ -97,8 +97,8 @@ done
 `diff -u` で検証し、不一致があれば即座に失敗します。検証後に `hyperfine` を
 
 ```sh
-hyperfine --warmup 3 --runs 10 --export-markdown "build/<name>/result.md"
+hyperfine --warmup 3 --runs 10 --export-markdown "build/<name>/result.md" --export-json "build/<name>/result.json"
 ```
 
-の条件で実行し、ベンチマークごとの `build/<name>/result.md` を出力します。
+の条件で実行し、ベンチマークごとの `build/<name>/result.md` と `build/<name>/result.json` を出力します。
 コマンド名は `"Rust (rustc -C opt-level=3)"`、`"OCaml (ocamlopt)"`、`"Gobln (gob --target native)"` です。

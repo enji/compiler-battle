@@ -19,7 +19,7 @@ env:
 
 jobs:
   benchmark:
-    name: fib(40) and suite benchmark (Rust / OCaml / Gobln)
+    name: suite benchmark (Rust / OCaml / Gobln)
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:
@@ -123,12 +123,67 @@ jobs:
           set -euo pipefail
           bash -n run_bench.sh
           ./run_bench.sh all
-          for dir in benchmarks/*/; do
-            bench="$(basename "$dir")"
+          python3 - <<'PY'
+          import glob
+          import json
+          import os
+
+          COLUMNS = [
+              "Rust (rustc -C opt-level=3)",
+              "OCaml (ocamlopt)",
+              "Gobln (gob --target native)",
+          ]
+
+          def entry_name(entry):
+              return entry.get("name") or entry.get("command") or ""
+
+          def mean_ms(entry):
+              mean = entry.get("mean")
+              if mean is None:
+                  summary = entry.get("summary") or {}
+                  mean = (summary.get("time_wall_clock") or {}).get("mean")
+              return None if mean is None else mean * 1000.0
+
+          lines = [
+              "## Summary (mean runtime, lower is faster; ratio vs Rust)",
+              "",
+              "| Benchmark | " + " | ".join(COLUMNS) + " |",
+              "|---|" + "|".join("---:" for _ in COLUMNS) + "|",
+          ]
+
+          for path in sorted(glob.glob("build/*/result.json")):
+              bench = os.path.basename(os.path.dirname(path))
+              with open(path, encoding="utf-8") as f:
+                  data = json.load(f)
+              by_name = {entry_name(r): r for r in data.get("results", [])}
+              times = {}
+              for label in COLUMNS:
+                  entry = by_name.get(label)
+                  times[label] = mean_ms(entry) if entry else None
+              rust = times[COLUMNS[0]]
+              cells = []
+              for label in COLUMNS:
+                  t = times[label]
+                  if t is None:
+                      cells.append("-")
+                  elif label == COLUMNS[0] or not rust:
+                      cells.append(f"{t:.1f} ms")
+                  else:
+                      cells.append(f"{t:.1f} ms ({t / rust:.2f}x)")
+              lines.append(f"| `{bench}` | " + " | ".join(cells) + " |")
+
+          lines.append("")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+              f.write("\n".join(lines) + "\n")
+          PY
+          for path in build/*/result.md; do
+            bench="$(basename "$(dirname "$path")")"
             {
+              echo "<details><summary><code>${bench}</code> detailed results</summary>"
               echo ""
-              echo "## Benchmark Results (${bench})"
+              cat "$path"
               echo ""
-              cat "build/${bench}/result.md"
+              echo "</details>"
+              echo ""
             } >> "$GITHUB_STEP_SUMMARY"
           done
