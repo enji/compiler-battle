@@ -1,8 +1,6 @@
 # compiler-battle
 
-Rust / OCaml / Gobln のコンパイラ性能を比較するためのベンチマークリポジトリです。
-基準実装（Rust・OCaml・Gobln）を公開し、SNS などからチャレンジャーが挑戦しやすいよう
-誰でもエントリー（PR / Issue）を提出できる構成にしています。
+自作コンパイラ同士で勝負するための雛形
 
 ## ベンチマーク一覧
 
@@ -43,7 +41,7 @@ CI の Job Summary にも同じ内容（Compiler Options）が出力されます
 - ソースコードは公開・検証可能なものに限る。ビルドとベンチマークを合わせて
   10 分以内に完了すること。
 
-## チャレンジャーの提出物
+## 必要なもの
 
 1. 公開リポジトリの URL（固定するタグまたはコミットハッシュ付き）
 2. Linux x86_64 向けのビルド方法 / Release ダウンロード手順
@@ -101,4 +99,3 @@ hyperfine --warmup 3 --runs 10 --export-markdown "build/<name>/result.md" --expo
 ```
 
 の条件で実行し、ベンチマークごとの `build/<name>/result.md` と `build/<name>/result.json` を出力します。
-コマンド名は `"Rust (rustc -C opt-level=3)"`、`"OCaml (ocamlopt)"`、`"Gobln (gob --target native)"` です。
