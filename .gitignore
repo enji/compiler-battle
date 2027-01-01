@@ -1,0 +1,29 @@
+# Build artifacts
+/build/
+/result.md
+
+# Benchmark build outputs and hyperfine results
+/build/
+result.md
+*.result.md
+
+# OCaml intermediate artifacts (in case compiled in-place)
+*.cmi
+*.cmx
+*.cmo
+*.o
+*.a
+
+# Rust / Gobln local artifacts (if built inside benchmarks/)
+/target/
+*.ll
+*.s
+*.wasm
+*.pdb
+
+# OS / editor temporary files
+.DS_Store
+*.swp
+*~
+.vscode/
+.idea/
